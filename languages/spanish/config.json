@@ -1,0 +1,27 @@
+{
+  "title": "Vocabulario de español",
+  "description": "Spain Spanish vocabulary by situation, with English and Italian translations, audio, conjugations and grammar notes.",
+  "htmlLang": "es",
+  "speech": "es-ES",
+  "prefix": "spanish-",
+  "output": "docs/index.html",
+  "footer": "Built from the Markdown pages in <code>languages/spanish/pages</code> with <code>node web/build.js spanish</code>. Source: <a href=\"https://github.com/ade-ross/PersonalLanguageTutor\">github.com/ade-ross/PersonalLanguageTutor</a>.",
+  "lines": [
+    { "slug": "basics", "name": "Lo básico", "color": "#F07F00", "ink": "#ffffff" },
+    { "slug": "social", "name": "Social", "color": "#38A3DC", "ink": "#ffffff" },
+    { "slug": "expressions", "name": "Expresiones", "color": "#283593", "ink": "#ffffff" },
+    { "slug": "people", "name": "Familia y personas", "color": "#00897B", "ink": "#ffffff" },
+    { "slug": "food", "name": "Comida y bares", "color": "#5FA32A", "ink": "#ffffff" },
+    { "slug": "shopping", "name": "Ropa y compras", "color": "#AD1457", "ink": "#ffffff" },
+    { "slug": "free-time", "name": "Tiempo libre", "color": "#5E35B1", "ink": "#ffffff" },
+    { "slug": "transport", "name": "Transporte", "color": "#7D8288", "ink": "#ffffff" },
+    { "slug": "flat", "name": "El piso", "color": "#9B5A26", "ink": "#ffffff" },
+    { "slug": "paperwork-health", "name": "Papeles y salud", "color": "#F2C200", "ink": "#1a1a1a" },
+    { "slug": "work", "name": "Trabajo", "color": "#E2001A", "ink": "#ffffff" },
+    { "slug": "verbs", "name": "Verbos", "color": "#E5679F", "ink": "#ffffff" },
+    { "slug": "small-words", "name": "Palabras pequeñas", "color": "#9C2A8C", "ink": "#ffffff" }
+  ],
+  "verbLine": "verbs",
+  "verbExamples": "verb-examples",
+  "copiedVerbsGroup": "De la línea {n} · {name}"
+}

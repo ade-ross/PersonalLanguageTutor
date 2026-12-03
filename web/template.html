@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="description" content="__DESCRIPTION__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a metro-map word book. Each category is a "line" with its own coloured roundel; one sticky bar to search and switch lines; entries as aligned rows. */
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #141820;
+  --muted: #5a6272;
+  --line: #dde2ea;
+  --accent: #1e47c8;
+  --warn-bg: #fde8e6;
+  --warn-ink: #a3261b;
+  --new-bg: #e3f4e6;
+  --new-ink: #1d6b31;
+  --irr-bg: #ffd9e6;
+  --irr-ink: #9b1347;
+  --sp-ink: #1e47c8;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1217; --surface: #171b22; --ink: #e8ebf1; --muted: #9aa3b3; --line: #2a303b;
+    --accent: #8fb0ff; --warn-bg: #3a1d1b; --warn-ink: #ff9d92; --new-bg: #17321f; --new-ink: #8fdca3;
+    --irr-bg: #4a1730; --irr-ink: #ffb3cf; --sp-ink: #8fb0ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1217; --surface: #171b22; --ink: #e8ebf1; --muted: #9aa3b3; --line: #2a303b;
+  --accent: #8fb0ff; --warn-bg: #3a1d1b; --warn-ink: #ff9d92; --new-bg: #17321f; --new-ink: #8fdca3;
+  --irr-bg: #4a1730; --irr-ink: #ffb3cf; --sp-ink: #8fb0ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1080px; margin: 0 auto; }
+header.top { padding-block: 28px 12px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 5vw, 40px); letter-spacing: -0.02em; margin: 0; line-height: 1.05; text-wrap: balance; }
+.meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  padding-block: 10px; border-bottom: 1px solid var(--line); display: grid; gap: 10px;
+}
+.row1 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#q {
+  flex: 1 1 260px; min-width: 0; font: inherit; padding: 10px 14px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+}
+#q:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font: 500 13px var(--body); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 5px 10px 5px 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+}
+.chip.plain { padding-left: 10px; }
+.chip[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.chip .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.roundel {
+  flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center;
+  font: 800 12px var(--display); background: var(--c); color: var(--ci);
+}
+section.cat { padding-block: 26px 6px; }
+.cat-head { display: flex; gap: 12px; align-items: center; margin-bottom: 4px; }
+.cat-head .roundel { width: 34px; height: 34px; font-size: 17px; }
+h2 { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 0; letter-spacing: -0.01em; }
+.intro { color: var(--muted); margin: 0 0 8px 46px; max-width: 65ch; }
+h3 {
+  font: 600 11px var(--body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+  margin: 18px 0 4px; padding-left: 10px; border-left: 3px solid var(--c);
+}
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.w {
+  display: grid; grid-template-columns: 34px minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 4px 14px; align-items: baseline; padding: 9px 14px 9px 8px; border-top: 1px solid var(--line);
+}
+.w:first-child { border-top: 0; }
+.w.head { font: 600 11px var(--body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding-block: 7px; background: var(--bg); }
+.es { font-weight: 600; font-size: 16px; }
+.en, .it { color: var(--ink); }
+.it { color: var(--muted); }
+.note { color: var(--muted); font-size: 13.5px; }
+.note em, .es em { font-style: italic; }
+.say {
+  align-self: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink); cursor: pointer; display: grid; place-items: center; padding: 0;
+}
+.say:hover { border-color: var(--c); }
+.say.on { background: var(--c); color: var(--ci); border-color: var(--c); }
+.say svg { width: 15px; height: 15px; }
+.tag { display: inline-block; font: 600 11px var(--body); padding: 1px 7px; border-radius: 999px; margin-right: 6px; white-space: nowrap; }
+.tag.ff { background: var(--warn-bg); color: var(--warn-ink); }
+.tag.new { background: var(--new-bg); color: var(--new-ink); }
+.tag.seen { border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
+.empty { padding: 40px 0; color: var(--muted); text-align: center; }
+footer { color: var(--muted); font-size: 12.5px; padding-block: 28px 40px; }
+footer code { font-size: 12px; }
+.no-tts .say { visibility: hidden; }
+
+/* Conjugation panel: opens under a verb row; main tenses first, the rest behind a second toggle. */
+.cj-btn {
+  font: 600 11.5px var(--body); margin-left: 8px; padding: 2px 9px; border-radius: 999px; cursor: pointer; vertical-align: 2px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--muted); white-space: nowrap;
+}
+.cj-btn:hover, .cj-btn[aria-expanded="true"] { border-color: var(--c); color: var(--ink); }
+.cj-btn[aria-expanded="true"] { background: var(--c); color: var(--ci); }
+.cj { border-top: 1px solid var(--line); background: var(--bg); padding: 14px 14px 16px; }
+.cj-top { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; font-size: 13.5px; }
+.cj-top b { font-weight: 600; }
+.legend { color: var(--muted); font-size: 12.5px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr)); gap: 10px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 11px; display: flex; flex-direction: column; }
+.card h4 { font: 700 14px var(--display); margin: 0; }
+.card .itn { color: var(--muted); font-size: 12px; margin: 0 0 6px; }
+.fm {
+  display: grid; grid-template-columns: 84px 1fr; gap: 8px; width: 100%; text-align: left; font: inherit; font-size: 14px;
+  padding: 2px 4px; margin: 0 -4px; border: 0; border-radius: 5px; background: none; color: var(--ink); cursor: pointer;
+}
+.fm:hover { background: var(--bg); }
+.fm.on { background: var(--c); color: var(--ci); }
+.fm .who { color: var(--muted); font-size: 12px; align-self: center; }
+.fm.on .who { color: inherit; }
+.card .ex { margin: 8px 0 0; padding-top: 7px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 13px; }
+.card .ex em { font-style: normal; font-weight: 600; color: var(--ink); }
+mark.irr { background: var(--irr-bg); color: var(--irr-ink); font-weight: 700; border-radius: 3px; padding: 0 1px; }
+.sp { color: var(--sp-ink); font-weight: 700; text-decoration: underline dotted; text-underline-offset: 3px; }
+.fm.on mark.irr, .fm.on .sp { color: inherit; background: none; }
+.more { margin-top: 12px; font: 600 13px var(--body); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.more:hover { border-color: var(--c); }
+.cards.l2 { margin-top: 12px; }
+/* Texts line: ready-made interview answers as readable cards. */
+.tx { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-top: 8px; max-width: 78ch; }
+.tx > summary { list-style: none; cursor: pointer; display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 16px; min-height: 48px; }
+.tx > summary::-webkit-details-marker { display: none; }
+.tx > summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 4px 0 0; }
+.tx[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+.tx > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+.tx[open] { border-color: var(--c); }
+.tx-body { padding: 0 16px 16px; }
+.tx-head { display: flex; gap: 10px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 10px; }
+.tx h4 { font: 700 16.5px var(--display); margin: 0; }
+.tx .tx-note { color: var(--muted); font-size: 13px; margin: 0; }
+.tx-all { margin: 4px 0 0 46px; font: 600 13px var(--body); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.tx p.p { margin: 10px 0 0; font-size: 15.5px; line-height: 1.6; }
+.tx p.p b { font-weight: 600; }
+.tx .opt { color: var(--muted); }
+/* Grammar line: one collapsible card per wiki grammar page. */
+.tx.gr { max-width: 96ch; }
+.gr-body { font-size: 15px; line-height: 1.6; }
+.gr-body h5 { font: 700 14.5px var(--display); margin: 16px 0 4px; }
+.gr-body h6 { font: 600 13.5px var(--body); margin: 12px 0 2px; color: var(--muted); }
+.gr-body p { margin: 8px 0 0; }
+.gr-body p.gq { border-left: 3px solid var(--c); padding-left: 10px; color: var(--muted); }
+.gr-body ul { margin: 8px 0 0; padding-left: 20px; }
+.gr-body ul ul { margin-top: 4px; }
+.gr-body li { margin-top: 5px; }
+.gr-body li::marker { color: var(--c); }
+.gr-body b { font-weight: 650; }
+.gr-body code { font-size: 13px; background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+.gt-wrap { overflow-x: auto; margin-top: 10px; }
+.gt { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.gt th { text-align: left; font: 600 11px var(--body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 6px 10px; background: var(--bg); }
+.gt td { padding: 7px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+a.gl { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.mist { margin-top: 16px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.mist > summary { cursor: pointer; font: 600 13.5px var(--body); color: var(--warn-ink); }
+.mist .gt td:nth-child(2) { color: var(--warn-ink); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--warn-ink) 50%, transparent); }
+.mist .gt td:first-child { color: var(--muted); white-space: nowrap; font-size: 12.5px; }
+@media (max-width: 720px) {
+  .w { grid-template-columns: 34px minmax(0, 1fr); padding-block: 10px; }
+  .w > .en, .w > .it, .w > .note { grid-column: 2; }
+  .w.head { display: none; }
+  .en::after { content: ""; }
+  .intro, .tx-all { margin-left: 0; }
+}
+@media (prefers-reduced-motion: no-preference) { .say { transition: background .15s, border-color .15s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>__TITLE__</h1>
+    </div>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <div class="bar">
+    <div class="row1">
+      <input id="q" type="search" placeholder="Busca en español, inglés o italiano…" aria-label="Search words" autocomplete="off">
+      <button class="chip plain" id="f-new" aria-pressed="false">🆕 Esta semana</button>
+      <button class="chip plain" id="f-ff" aria-pressed="false">⚠️ Falsos amigos</button>
+    </div>
+    <div class="chips" id="lines"></div>
+  </div>
+
+  <main id="out"></main>
+
+  <footer>
+    __FOOTER__
+    <span id="tts-note"></span>
+  </footer>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+};
+const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const strip = (s) => s.replace(/<[^>]+>/g, "");
+const today = new Date();
+const isNew = (d) => d && (today - new Date(d + "T00:00:00")) / 864e5 < 7;
+const fmt = (d) => new Date(d + "T00:00:00").toLocaleDateString(DATA.speech, { day: "numeric", month: "short" });
+// Words carry a date only when they were added during a lesson; without any, the filter is useless.
+const hasDates = DATA.lines.some((c) => c.groups.some((g) => g.words.some((w) => w.added)));
+if (!hasDates) document.getElementById("f-new").style.display = "none";
+
+const state = { q: "", line: store.get("vocab-line") || "all", fNew: false, fFf: false };
+const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+// Speech: prefer a voice for the exact variant (e.g. es-ES), then any voice of the language.
+const tts = "speechSynthesis" in window;
+let voice = null;
+function pickVoice() {
+  if (!tts) return;
+  const vs = speechSynthesis.getVoices(), [base, region] = DATA.speech.split("-");
+  const variant = new RegExp("^" + base + "[-_]" + (region || ""), "i"), any = new RegExp("^" + base, "i");
+  voice = vs.find((v) => v.lang === DATA.speech) || vs.find((v) => variant.test(v.lang)) || vs.find((v) => any.test(v.lang)) || null;
+}
+if (tts) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+else { document.documentElement.classList.add("no-tts"); document.getElementById("tts-note").textContent = "Audio isn't available in this browser."; }
+
+function say(text, btn) {
+  if (!tts) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/\s\/\s/g, ", ").replace(/…/g, ""));
+  u.lang = DATA.speech; if (voice) u.voice = voice; u.rate = 0.9;
+  document.querySelectorAll(".say.on, .fm.on").forEach((b) => b.classList.remove("on"));
+  btn.classList.add("on");
+  u.onend = u.onerror = () => btn.classList.remove("on");
+  speechSynthesis.speak(u);
+}
+
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+function txt(tag, cls, t) { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = t; return e; }
+
+// ---------- conjugations ----------
+const openVerbs = new Set();
+const PERS = ["yo", "tú", "él / ella / usted", "nosotros", "vosotros", "ellos / ustedes"];
+const PERS_IMP = ["", "tú", "usted", "nosotros", "vosotros", "ustedes"];
+const PRON = ["me", "te", "se", "nos", "os", "se"];
+const AUX = {
+  perf: ["he", "has", "ha", "hemos", "habéis", "han"],
+  pluscu: ["había", "habías", "había", "habíamos", "habíais", "habían"],
+  futperf: ["habré", "habrás", "habrá", "habremos", "habréis", "habrán"],
+  condperf: ["habría", "habrías", "habría", "habríamos", "habríais", "habrían"],
+  subjperf: ["haya", "hayas", "haya", "hayamos", "hayáis", "hayan"],
+  subjplus: ["hubiera", "hubieras", "hubiera", "hubiéramos", "hubierais", "hubieran"],
+};
+const IR = ["voy", "vas", "va", "vamos", "vais", "van"];
+// [key, Spanish name, Italian equivalent, example column]
+const L1 = [
+  ["pres", "Presente", "presente", 0],
+  ["perf", "Pretérito perfecto", "passato prossimo · hoy, ya, esta semana", 1],
+  ["pret", "Pretérito indefinido", "passato remoto, ma di tutti i giorni · ayer, el lunes", 2],
+  ["impf", "Imperfecto", "imperfetto", 3],
+  ["fut", "Futuro", "futuro", 4],
+  ["ira", "Ir a + infinitivo", "futuro parlato, piani", -1],
+  ["cond", "Condicional", "condizionale", 5],
+  ["subj", "Subjuntivo presente", "congiuntivo presente · quiero que…, cuando…, ojalá", 6],
+  ["imp", "Imperativo", "imperativo · usted, nosotros, ustedes = subjuntivo", 7],
+];
+const L2 = [
+  ["subjimp", "Subjuntivo imperfecto", "congiuntivo imperfetto · si tuviera…"],
+  ["impneg", "Imperativo negativo", "no + subjuntivo"],
+  ["pluscu", "Pluscuamperfecto", "trapassato prossimo"],
+  ["futperf", "Futuro perfecto", "futuro anteriore"],
+  ["condperf", "Condicional perfecto", "condizionale passato"],
+  ["subjperf", "Subjuntivo perfecto", "congiuntivo passato"],
+  ["subjplus", "Subjuntivo pluscuamperfecto", "congiuntivo trapassato"],
+];
+const escH = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const marks = (s) => escH(s).replace(/\[([^\]]*)\]/g, '<mark class="irr">$1</mark>').replace(/\{([^}]*)\}/g, '<span class="sp">$1</span>');
+const plainForm = (s) => s.replace(/[[\]{}]/g, "");
+
+function forms(v, inf, key) {
+  const pr = (p) => (v.r ? PRON[p] + " " : "");
+  if (v.t[key]) return v.t[key];
+  if (AUX[key]) return AUX[key].map((a, p) => pr(p) + a + " " + v.p);
+  if (key === "ira") return IR.map((a, p) => pr(p) + a + " a " + inf.replace(/se$/, ""));
+  if (key === "impneg") return v.t.imp.every((f) => f == null) ? v.t.imp : v.t.subj.map((f, p) => (p === 0 ? null : "no " + f));
+  return [];
+}
+
+function card(v, inf, [key, name, itn, exi]) {
+  const cd = el("div", "card");
+  cd.append(txt("h4", "", name), txt("p", "itn", itn));
+  const fs = forms(v, inf, key);
+  const labels = key === "imp" || key === "impneg" ? PERS_IMP : PERS;
+  let any = false;
+  fs.forEach((f, p) => {
+    if (f == null) return;
+    any = true;
+    const b = el("button", "fm", `<span class="who">${labels[p]}</span><span>${marks(f)}</span>`);
+    b.setAttribute("aria-label", `Listen: ${plainForm(f)}`);
+    b.onclick = () => say(plainForm(f), b);
+    cd.append(b);
+  });
+  if (!any) cd.append(txt("p", "itn", "No se usa."));
+  if (exi != null && exi >= 0 && v.ex && v.ex[exi]) cd.append(el("p", "ex", v.ex[exi]));
+  return cd;
+}
+
+function conjPanel(inf) {
+  const v = DATA.conj[inf];
+  const panel = el("div", "cj");
+  const top = el("div", "cj-top",
+    `<span><b>${escH(inf)}</b> · gerundio <b>${marks(v.g)}</b> · participio <b>${marks(v.p)}</b></span>` +
+    `<span class="legend"><mark class="irr">rosa</mark> irregular · <span class="sp">azul</span> solo ortografía · toca una forma para oírla</span>`);
+  const c1 = el("div", "cards");
+  for (const t of L1) c1.append(card(v, inf, t));
+  const c2 = el("div", "cards l2");
+  c2.hidden = true;
+  for (const t of L2) c2.append(card(v, inf, t));
+  const more = el("button", "more", "Más tiempos: subjuntivo imperfecto y compuestos ▾");
+  more.setAttribute("aria-expanded", "false");
+  more.onclick = () => {
+    c2.hidden = !c2.hidden;
+    more.setAttribute("aria-expanded", String(!c2.hidden));
+    more.textContent = c2.hidden ? "Más tiempos: subjuntivo imperfecto y compuestos ▾" : "Menos tiempos ▴";
+  };
+  panel.append(top, c1, more, c2);
+  return panel;
+}
+
+function matches(w) {
+  if (state.fNew && !isNew(w.added)) return false;
+  if (state.fFf && !w.ff) return false;
+  if (!state.q) return true;
+  const hay = norm([w.es, w.en, w.it, strip(w.note)].join(" "));
+  return state.q.split(/\s+/).every((t) => hay.includes(t));
+}
+
+function renderChips() {
+  const box = document.getElementById("lines");
+  box.innerHTML = "";
+  const all = el("button", "chip plain");
+  all.innerHTML = `Todas <span class="count">${DATA.total}</span>`;
+  all.setAttribute("aria-pressed", state.line === "all");
+  all.onclick = () => setLine("all");
+  box.append(all);
+  for (const c of DATA.lines) {
+    const n = c.groups.reduce((a, g) => a + g.words.length, 0);
+    const b = el("button", "chip");
+    b.style.setProperty("--c", c.color); b.style.setProperty("--ci", c.ink);
+    b.innerHTML = `<span class="roundel">${c.n}</span>${c.name} <span class="count">${n}</span>`;
+    b.setAttribute("aria-pressed", state.line === c.slug);
+    b.onclick = () => setLine(c.slug);
+    box.append(b);
+  }
+  for (const c of [DATA.texts, DATA.grammar]) {
+    if (!c) continue;
+    const n = c.parts.reduce((a, p) => a + p.items.length, 0);
+    const b = el("button", "chip");
+    b.style.setProperty("--c", c.color); b.style.setProperty("--ci", c.ink);
+    b.innerHTML = `<span class="roundel">${c.n}</span>${c.name} <span class="count">${n}</span>`;
+    b.setAttribute("aria-pressed", state.line === c.slug);
+    b.onclick = () => setLine(c.slug);
+    box.append(b);
+  }
+}
+
+const openTexts = new Set();
+function renderTexts(out) {
+  const c = DATA.texts;
+  if (!c || (state.line !== "all" && state.line !== c.slug) || state.fNew || state.fFf) return 0;
+  const plain = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
+  const sec = el("section", "cat");
+  sec.style.setProperty("--c", c.color); sec.style.setProperty("--ci", c.ink);
+  const head = el("div", "cat-head", `<span class="roundel">${c.n}</span>`);
+  head.append(txt("h2", "", c.name));
+  sec.append(head, el("p", "intro", c.intro));
+  const allBtn = el("button", "tx-all", "Abrir todos");
+  allBtn.onclick = () => {
+    const cards = sec.querySelectorAll("details.tx");
+    const open = [...cards].some((d) => !d.open);
+    cards.forEach((d) => { d.open = open; });
+    allBtn.textContent = open ? "Cerrar todos" : "Abrir todos";
+  };
+  sec.append(allBtn);
+  let shown = 0;
+  for (const p of c.parts) {
+    const items = p.items.filter((it) => !state.q || norm(it.title + " " + plain(it.paras.join(" "))).includes(state.q));
+    if (!items.length) continue;
+    sec.append(txt("h3", "", p.name));
+    for (const it of items) {
+      const card = el("details", "tx");
+      card.open = !!state.q || openTexts.has(it.title);
+      card.addEventListener("toggle", () => { if (card.open) openTexts.add(it.title); else openTexts.delete(it.title); });
+      const sum = el("summary");
+      sum.append(txt("h4", "", it.title));
+      card.append(sum);
+      const body = el("div", "tx-body");
+      const top = el("div", "tx-head");
+      top.append(el("p", "tx-note", it.note || ""));
+      const b = el("button", "say", SPEAKER);
+      b.setAttribute("aria-label", "Listen: " + it.title);
+      const spoken = plain(it.paras.join(" ")).replace(/\[[^\]]*\]/g, "");
+      b.onclick = () => say(spoken, b);
+      top.append(b);
+      body.append(top);
+      for (const para of it.paras) body.append(el("p", "p", para));
+      card.append(body);
+      sec.append(card);
+      shown++;
+    }
+  }
+  if (shown) out.append(sec);
+  return shown;
+}
+const openGrammar = new Set();
+function renderGrammar(out) {
+  const c = DATA.grammar;
+  if (!c || (state.line !== "all" && state.line !== c.slug) || state.fNew || state.fFf) return 0;
+  const plain = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
+  const sec = el("section", "cat");
+  sec.style.setProperty("--c", c.color); sec.style.setProperty("--ci", c.ink);
+  const head = el("div", "cat-head", `<span class="roundel">${c.n}</span>`);
+  head.append(txt("h2", "", c.name));
+  sec.append(head, el("p", "intro", c.intro));
+  let shown = 0;
+  for (const p of c.parts) {
+    const items = p.items.filter((it) => !state.q || norm(it.title + " " + plain(it.sub + it.blocks.map((b) => b.name + " " + b.html).join(" "))).includes(state.q));
+    if (!items.length) continue;
+    sec.append(txt("h3", "", p.name));
+    for (const it of items) {
+      const card = el("details", "tx gr");
+      card.id = "g-" + it.slug;
+      card.open = !!state.q || openGrammar.has(it.slug);
+      card.addEventListener("toggle", () => { if (card.open) openGrammar.add(it.slug); else openGrammar.delete(it.slug); });
+      const sum = el("summary");
+      sum.append(txt("h4", "", it.title));
+      card.append(sum);
+      const body = el("div", "tx-body gr-body");
+      const top = el("div", "tx-head");
+      top.append(el("p", "tx-note", it.sub));
+      body.append(top);
+      for (const b of it.blocks) {
+        if (b.name) body.append(el("h5", "", b.name));
+        body.append(el("div", "", b.html));
+      }
+      if (it.mistakes) {
+        const m = el("details", "mist", "<summary>Mis errores</summary>" + it.mistakes);
+        body.append(m);
+      }
+      card.append(body);
+      sec.append(card);
+      shown++;
+    }
+  }
+  // Links between grammar pages open the target card.
+  sec.addEventListener("click", (e) => {
+    const a = e.target.closest("a.gl");
+    if (!a) return;
+    e.preventDefault();
+    const target = document.getElementById("g-" + a.dataset.g);
+    if (target) { target.open = true; target.scrollIntoView({ block: "start" }); window.scrollBy(0, -140); }
+  });
+  if (shown) out.append(sec);
+  return shown;
+}
+function setLine(s) { state.line = s; store.set("vocab-line", s); renderChips(); render(); }
+
+function render() {
+  const out = document.getElementById("out");
+  out.innerHTML = "";
+  let shown = 0;
+  for (const c of DATA.lines) {
+    if (state.line !== "all" && state.line !== c.slug) continue;
+    const sec = el("section", "cat");
+    sec.style.setProperty("--c", c.color); sec.style.setProperty("--ci", c.ink);
+    let secCount = 0;
+    const head = el("div", "cat-head", `<span class="roundel">${c.n}</span>`);
+    head.append(txt("h2", "", c.name));
+    sec.append(head, el("p", "intro", c.intro));
+    for (const g of c.groups) {
+      const words = g.words.filter(matches);
+      if (!words.length) continue;
+      if (g.name) sec.append(txt("h3", "", g.name));
+      const list = el("div", "list");
+      list.append(el("div", "w head", "<span></span><span>Español</span><span>English</span><span>Italiano</span><span>Notas</span>"));
+      for (const w of words) {
+        const row = el("div", "w");
+        const b = el("button", "say", SPEAKER);
+        b.setAttribute("aria-label", "Listen: " + w.es);
+        b.onclick = () => say(w.es, b);
+        let tags = "";
+        if (isNew(w.added)) tags += `<span class="tag new">🆕 ${fmt(w.added)}</span>`;
+        else if (w.added) tags += `<span class="tag seen">en clase · ${fmt(w.added)}</span>`;
+        if (w.ff) tags += `<span class="tag ff">⚠️ ojo</span>`;
+        const es = txt("div", "es", w.es);
+        row.append(b, es, txt("div", "en", w.en), txt("div", "it", w.it), el("div", "note", tags + w.note));
+        list.append(row);
+        if (w.v && DATA.conj[w.v]) {
+          const key = c.slug + "|" + g.name + "|" + w.es;
+          const cb = el("button", "cj-btn", "Conjugar");
+          cb.setAttribute("aria-expanded", openVerbs.has(key));
+          es.append(cb);
+          let panel = null;
+          const open = () => { panel = conjPanel(w.v); row.after(panel); cb.setAttribute("aria-expanded", "true"); };
+          cb.onclick = () => {
+            if (panel) { panel.remove(); panel = null; openVerbs.delete(key); cb.setAttribute("aria-expanded", "false"); }
+            else { openVerbs.add(key); open(); }
+          };
+          if (openVerbs.has(key)) open();
+        }
+      }
+      sec.append(list);
+      secCount += words.length;
+    }
+    if (secCount) { out.append(sec); shown += secCount; }
+  }
+  const shownTexts = renderTexts(out);
+  const shownGrammar = renderGrammar(out);
+  if (!shown && !shownTexts && !shownGrammar) {
+    const p = txt("p", "empty", state.q ? `Ninguna palabra coincide con «${document.getElementById("q").value}».` : "No hay palabras con estos filtros.");
+    out.append(p);
+  }
+  const fresh = DATA.lines.reduce((a, c) => a + c.groups.reduce((b, g) => b + g.words.filter((w) => isNew(w.added)).length, 0), 0);
+  document.getElementById("meta").textContent =
+    `${DATA.total} palabras · ${hasDates ? fresh + " nuevas esta semana · " : ""}actualizado ${fmt(DATA.built)}` + (state.line === "texts" ? ` · ${shownTexts} textos` : state.line === "grammar" ? ` · ${shownGrammar} temas de gramática` : (state.q || state.fFf || state.fNew || state.line !== "all") && shown !== DATA.total ? ` · mostrando ${shown}` : "");
+}
+
+document.getElementById("q").addEventListener("input", (e) => { state.q = norm(e.target.value.trim()); render(); });
+for (const [id, key] of [["f-new", "fNew"], ["f-ff", "fFf"]]) {
+  const b = document.getElementById(id);
+  b.onclick = () => { state[key] = !state[key]; b.setAttribute("aria-pressed", state[key]); render(); };
+}
+if (!DATA.lines.some((c) => c.slug === state.line) && !(DATA.texts && state.line === "texts") && !(DATA.grammar && state.line === "grammar")) state.line = "all";
+renderChips();
+render();
+</script>
+</body>
+</html>
